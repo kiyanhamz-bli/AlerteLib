@@ -16,10 +16,14 @@ export const queryOsv: OsvClient = async (name, version) => {
     signal: AbortSignal.timeout(8000)
   });
   if (!response.ok) throw new Error(`OSV_HTTP_${response.status}`);
+
   const data: unknown = await response.json();
   if (!data || typeof data !== "object" || !("vulns" in data)) {
-    if (data && typeof data === "object" && "vulns" in data) return (data as {vulns: OsvVulnerability[]}).vulns ?? [];
-    return [];
+    throw new Error("OSV_INVALID_RESPONSE");
   }
-  return (data as { vulns?: OsvVulnerability[] }).vulns ?? [];
+  const vulnerabilities = (data as { vulns?: unknown }).vulns;
+  if (vulnerabilities !== undefined && !Array.isArray(vulnerabilities)) {
+    throw new Error("OSV_INVALID_RESPONSE");
+  }
+  return (vulnerabilities ?? []) as OsvVulnerability[];
 };
