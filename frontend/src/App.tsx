@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseDependencies } from "./validation";
 
 type ScanResult = { package: string; version: string; vulnerabilities: { id: string; summary?: string; details?: string }[] };
 
@@ -9,9 +10,9 @@ export default function App() {
   const [loading, setLoading] = useState(false);
 
   async function scan() {
-    const packages = input.split("\n").map((line) => line.trim()).filter(Boolean);
-    if (!packages.length || packages.some((p) => !/^(@[^/]+\/[^@]+|[^@]+)@[^\s@]+$/.test(p))) {
-      setError("Saisissez chaque dépendance au format nom@version.");
+    const packages = parseDependencies(input);
+    if (!packages) {
+      setError("Saisissez au moins une dépendance au format nom@version.");
       return;
     }
     setLoading(true); setError(""); setResults([]);
