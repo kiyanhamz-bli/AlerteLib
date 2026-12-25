@@ -19,7 +19,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies
         run: npm install
       - name: Typecheck and lint
@@ -30,5 +29,5 @@ jobs:
         run: docker compose config
       - name: Build Docker images
         run: docker compose build
-      - name: QA finale — tests automatisés
+      - name: QA finale — tests unitaires et API
         run: npm test
